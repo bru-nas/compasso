@@ -592,11 +592,11 @@ function vAlunos(){
     const gs=db.grupos.filter(g=>g.profId===p.id);
     return`${buscaHtml()}<div class="card">${sel}</div><div class="row sp"><h2>Grupos de ${esc(p.name)}</h2><button class="btn" data-act="newGrupo">${ico('plus')}Novo grupo</button></div>
     ${gs.length?'<div class="cards">'+gs.map(g=>{const al=db.alunos.filter(a=>a.grupoId===g.id);return`<div class="card"><div class="row sp"><h3>${esc(g.nome)}</h3><div class="row"><span class="chip neutral">${al.length} aluno${al.length===1?'':'s'} · ${money(al.reduce((s,a)=>s+(a.valor||0),0))}/mês</span><button class="btn sm ghost" data-act="delGrupo" data-id="${g.id}">Remover grupo</button></div></div>
-      <div class="list">${al.map(a=>`<div class="item" data-n="${esc(nrm(a.nome))}"><div class="g"><b>${esc(a.nome)}</b><small>Mensalidade ${money(a.valor)} · vence dia ${a.venc||'—'}${a.tel?' · '+esc(a.tel):' · sem WhatsApp'}</small></div><button class="btn sm ghost" data-act="editCob" data-id="${a.id}">Cobrança</button><button class="btn sm ghost" data-act="delAluno" data-id="${a.id}">Remover</button></div>`).join('')||'<div class="empty">Sem alunos neste grupo.</div>'}</div>
+      <div class="list">${al.map(a=>`<div class="item" data-n="${esc(nrm(a.nome))}"><div class="g"><b>${triA(a)}${esc(a.nome)}</b><small>Mensalidade ${money(a.valor)} · vence dia ${a.venc||'—'}${a.tel?' · '+esc(a.tel):' · sem WhatsApp'}</small></div><button class="btn sm ghost" data-act="editCob" data-id="${a.id}">Cobrança</button><button class="btn sm ghost" data-act="delAluno" data-id="${a.id}">Remover</button></div>`).join('')||'<div class="empty">Sem alunos neste grupo.</div>'}</div>
       <div class="form">${fld('Nome do aluno','gaN'+g.id,'')}${fld('Valor mensal (R$)','gaV'+g.id,'','number','step="0.01" min="0" inputmode="decimal"')}${fld('Vencimento (dia do mês)','gaD'+g.id,'','number','min="1" max="31" inputmode="numeric"')}${fld('WhatsApp para cobrança (com DDD)','gaT'+g.id,'','tel','inputmode="tel"')}</div><div class="row"><button class="btn sm" data-act="addGAluno" data-id="${g.id}">${ico('plus')}Adicionar aluno</button></div></div>`}).join('')+'</div>':'<div class="empty">Este professor ainda não tem grupos. O nome do grupo é você quem escolhe.</div>'}`}
   const al=db.alunos.filter(a=>a.profId===p.id&&!a.grupoId);const opts=(p.instr&&p.instr.length?p.instr:INSTR);
   return`${buscaHtml()}${sel?`<div class="card">${sel}</div>`:''}<div class="card"><h3>Novo aluno de ${esc(p.name)}</h3><div class="form">${fld('Nome','alNome','')}${selF('Instrumento','alInstr',opts.map(i=>({v:i,t:i})),opts[0])}${SOLO()?selF('Cobrança','alCob',[{v:'aula',t:'Por aula'},{v:'mensal',t:'Mensalidade fixa'}],'aula')+fld('Valor (R$)','alPreco','','number','step="0.01" min="0" inputmode="decimal"'):fld('Mensalidade (R$) - opcional','alVal','','number','step="0.01" min="0" inputmode="decimal"')}${fld('Vencimento (dia do mês)','alVenc','','number','min="1" max="31" inputmode="numeric"')}${fld('WhatsApp para cobrança (com DDD)','alTel','','tel','inputmode="tel" placeholder="(62) 99999-0000"')}</div><div class="row"><button class="btn" data-act="addAluno">${ico('plus')}Adicionar aluno</button></div></div>
-  <div class="card"><h3>Alunos (${al.length})</h3><div class="list">${al.map(a=>`<div class="item" data-n="${esc(nrm(a.nome))}"><div class="g"><b>${esc(a.nome)}</b><small>${esc(a.instr)}</small>${SOLO()?`<small>${a.cob==='mensal'?'Mensalidade':'Por aula'}: ${money(a.preco||0)}</small>`:''}${SOLO()?'':`<small>${a.valor>0?'Mensalidade '+money(a.valor)+' · vence dia '+(a.venc||'—')+(a.tel?' · '+esc(a.tel):' · sem WhatsApp'):'Sem mensalidade cadastrada'}</small>`}${abertasHtml(a)}</div>${SOLO()?`<button class="btn sm ghost" data-act="editPreco" data-id="${a.id}">Valor</button>`:`<button class="btn sm ghost" data-act="editCob" data-id="${a.id}">Cobrança</button>`}<button class="btn sm ghost" data-act="delAluno" data-id="${a.id}">Remover</button></div>`).join('')||'<div class="empty">Nenhum aluno ainda.</div>'}</div></div>`}
+  <div class="card"><h3>Alunos (${al.length})</h3><div class="list">${al.map(a=>`<div class="item" data-n="${esc(nrm(a.nome))}"><div class="g"><b>${triA(a)}${esc(a.nome)}</b><small>${esc(a.instr)}</small>${SOLO()?`<small>${a.cob==='mensal'?'Mensalidade':'Por aula'}: ${money(a.preco||0)}</small>`:''}${SOLO()?'':`<small>${a.valor>0?'Mensalidade '+money(a.valor)+' · vence dia '+(a.venc||'—')+(a.tel?' · '+esc(a.tel):' · sem WhatsApp'):'Sem mensalidade cadastrada'}</small>`}${abertasHtml(a)}</div>${SOLO()?`<button class="btn sm ghost" data-act="editPreco" data-id="${a.id}">Valor</button>`:`<button class="btn sm ghost" data-act="editCob" data-id="${a.id}">Cobrança</button>`}<button class="btn sm ghost" data-act="delAluno" data-id="${a.id}">Remover</button></div>`).join('')||'<div class="empty">Nenhum aluno ainda.</div>'}</div></div>`}
 
 /* ---------- datas e avisos ---------- */
 function vDatas(){
@@ -672,6 +672,9 @@ function finData(ym){
   const prev=rows.reduce((s,r)=>s+r.valor,0),rec=rows.filter(r=>r.pago).reduce((s,r)=>s+r.valor,0),gasto=D.reduce((s,d)=>s+d.valor,0);
   return{rows,D,prev,rec,gasto,saldo:rec-gasto}}
 const DCAT={local:'Aluguel do local',material:'Material',transp:'Transporte',outros:'Outros'};
+const TRI='<svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Em atraso" style="flex:none;vertical-align:-3px;margin-right:6px"><path d="M12 3 2 21h20L12 3z" style="fill:var(--bad)"/><rect x="11" y="9" width="2" height="7" rx="1" fill="#fff"/><circle cx="12" cy="18.2" r="1.2" fill="#fff"/></svg>';
+function atrasado(a){if(SOLO()||!(a.valor>0))return false;const ym=mkey(today());return !(a.pgs&&a.pgs[ym])&&today()>diaVenc(ym,a.venc||10)}
+const triA=a=>atrasado(a)?`<span title="Mensalidade em atraso">${TRI}</span>`:'';
 const diaVenc=(ym,d)=>{const last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();return ym+'-'+pad(Math.min(Math.max(Math.round(+d)||10,1),last))};
 const telWa=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length<10)return'';if(d.length<=11)d='55'+d;return d};
 function cobMsg(a,ym,valor,due,atraso){const esc0=db.school.name||'Compasso',pix=db.cfgPix||'';
@@ -680,15 +683,17 @@ function cobMsg(a,ym,valor,due,atraso){const esc0=db.school.name||'Compasso',pix
   return t+'\n\nSe já pagou, por favor desconsidere. Obrigada!'}
 function mensRows(ym){return db.alunos.filter(a=>(a.valor||0)>0).map(a=>{const p=uget(a.profId),due=diaVenc(ym,a.venc||10),paga=(a.pgs&&a.pgs[ym])||'';
   return{a,p,due,paga,st:paga?'pago':(today()>due?'atraso':'pend'),valor:a.valor}})}
+const mQ=(q,a)=>{q=nrm(q||'');const d=String(q).replace(/\D/g,'');if(!q)return true;if(nrm(a.nome).includes(q))return true;const t=String(a.tel||'').replace(/\D/g,'');return d.length>=3&&t.includes(d)};
 function vMens(){
   const M=ui.mens=ui.mens||{};if(!M.ym)M.ym=mkey(today());const ym=M.ym;const R=mensRows(ym);
   const soma=f=>R.filter(f).reduce((s,r)=>s+r.valor,0);const O={atraso:0,pend:1,pago:2};
-  const ord=[...R].sort((x,y)=>(O[x.st]-O[y.st])||x.a.nome.localeCompare(y.a.nome));
+  const F=M.f||'todos',cnt=k=>R.filter(r=>r.st===k).length;
+  const ord=[...R].filter(r=>F==='todos'||r.st===F).sort((x,y)=>(O[x.st]-O[y.st])||x.a.nome.localeCompare(y.a.nome));
   const CH={pago:['ok','Pago'],atraso:['bad','Em atraso'],pend:['warn','Pendente']};
-  return`<div class="card"><div class="row sp">${fld('Mês','mensYm',ym,'month','data-chg="mensYm"')}<div class="row"><button class="btn sm" data-act="mensExp" data-f="xlsx">${ico('dl')}Excel</button><button class="btn sm" data-act="mensExp" data-f="pdf">${ico('dl')}PDF</button></div></div></div>
+  return`<div class="card"><div class="row sp">${fld('Mês','mensYm',ym,'month','data-chg="mensYm"')}${selF('Mostrar','mensF',[{v:'todos',t:'Todos ('+R.length+')'},{v:'atraso',t:'Em atraso ('+cnt('atraso')+')'},{v:'pend',t:'Pendentes ('+cnt('pend')+')'},{v:'pago',t:'Pagos ('+cnt('pago')+')'}],F,'data-chg="mensF"')}<div class="row"><button class="btn sm" data-act="mensExp" data-f="xlsx">${ico('dl')}Excel</button><button class="btn sm" data-act="mensExp" data-f="pdf">${ico('dl')}PDF</button></div></div></div>
   <div class="grid"><div class="stat"><small>A receber no mês</small><b>${money(soma(()=>true))}</b></div><div class="stat"><small>Recebido</small><b>${money(soma(r=>r.paga))}</b></div><div class="stat"><small>Em atraso</small><b>${money(soma(r=>r.st==='atraso'))}</b></div><div class="stat"><small>Pendente</small><b>${money(soma(r=>r.st==='pend'))}</b></div></div>
   <div class="card"><h3>Mensalidades · ${ymLabel(ym)}</h3>${db.cfgPix?'':'<small>Cadastre sua chave Pix em Perfil para ela ir junto na cobrança.</small>'}
-  <div class="list">${ord.map(r=>`<div class="item" style="flex-wrap:wrap" data-n="${esc(nrm(r.a.nome))}"><div class="g" style="flex:1 1 200px"><b>${esc(r.a.nome)}</b><small>${r.p?esc(r.p.name)+' · ':''}${money(r.valor)} · vence ${fmtD(r.due)}${r.paga?' · pago em '+fmtD(r.paga):''}${r.a.tel?'':' · sem WhatsApp'}</small></div><div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip ${CH[r.st][0]}">${CH[r.st][1]}</span>${r.paga?'':`<button class="btn sm" data-act="cobrar" data-id="${r.a.id}">Cobrar</button>`}<button class="btn sm ${r.paga?'ok':'ghost'}" data-act="togPg" data-id="${r.a.id}">${r.paga?'Pago ✓':'Marcar pago'}</button></div></div>`).join('')||'<div class="empty">Nenhum aluno com mensalidade. Cadastre o valor em "Alunos e grupos".</div>'}</div></div>`}
+  ${fld('Buscar por nome ou WhatsApp','mensQ',M.q||'','text','data-inp="mensBusca" placeholder="Nome ou número do WhatsApp" autocomplete="off"')}<div class="list">${ord.map(r=>`<div class="item" style="flex-wrap:wrap" data-n="${esc(nrm(r.a.nome))}" data-t="${esc(String(r.a.tel||'').replace(/\D/g,''))}"${mQ(M.q,r.a)?'':' hidden'}><div class="g" style="flex:1 1 200px"><b>${r.st==='atraso'?TRI:''}${esc(r.a.nome)}</b><small>${r.p?esc(r.p.name)+' · ':''}${money(r.valor)} · vence ${fmtD(r.due)}${r.paga?' · pago em '+fmtD(r.paga):''}${r.a.tel?'':' · sem WhatsApp'}</small></div><div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip ${CH[r.st][0]}">${CH[r.st][1]}</span>${r.paga?'':`<button class="btn sm" data-act="cobrar" data-id="${r.a.id}">Cobrar</button>`}<button class="btn sm ${r.paga?'ok':'ghost'}" data-act="togPg" data-id="${r.a.id}">${r.paga?'Pago ✓':'Marcar pago'}</button></div></div>`).join('')||(R.length?'<div class="empty">Nenhum aluno neste filtro.</div>':'<div class="empty">Nenhum aluno com mensalidade. Cadastre o valor em "Alunos e grupos".</div>')}</div></div>`}
 function vFin(){
   const F=ui.fin=ui.fin||{};if(!F.ym)F.ym=mkey(today());const ym=F.ym;const R=finData(ym);
   return`<div class="card"><div class="row sp">${fld('Mês','finYm',ym,'month','data-chg="finYm"')}<div class="row"><button class="btn sm" data-act="finExp" data-f="xlsx">${ico('dl')}Excel</button><button class="btn sm" data-act="finExp" data-f="pdf">${ico('dl')}PDF</button></div></div></div>
@@ -727,6 +732,9 @@ function vPerfil(){
   <button class="btn dark" data-act="logout">${ico('out')}Sair deste aparelho</button></div></div>`}
 
 /* ---------- modal da aula ---------- */
+const PL_OK=['pontuada','confirmada','exp_foi'];
+const plBox=(l,lab)=>`<label class="fld"><span>${lab}</span><textarea id="plAula" maxlength="300" rows="3" placeholder="Ex.: Revisão da escala de Dó maior e início da música nova">${esc(l.plano||'')}</textarea></label>`;
+function setPlano(l){const e=document.getElementById('plAula');if(!e)return;const v=e.value.trim().slice(0,300);if(v)l.plano=v;else delete l.plano}
 function aulaModal(l){
   const p=uget(l.profId),isSec=me.role==='sec',n=now();
   const canMark=true;
@@ -748,6 +756,9 @@ function aulaModal(l){
       else{acts=`<button class="btn ok" data-act="expFoi" data-id="${l.id}">Aluno foi</button>${travaProf(l)?'':`<button class="btn ghost" data-act="expNao" data-id="${l.id}">Aluno não foi</button>`}`+acts;}
       if(travaProf(l))info+=`<div class="banner">${MSG_TRAVA}</div>`;else acts=`<button class="btn ghost" data-act="closeSlotForm" data-id="${l.id}">Aula não dada</button>`+acts}
     if(l.status==='pontuada'||l.status==='falta_pontuada')info+='<small>Aguardando a confirmação da secretaria.</small>'}
+  if(l.status==='agendada'&&['ind','grupo','exp'].includes(l.kind)){info+=plBox(l,'O que foi dado na aula (opcional)')}
+  else if(PL_OK.includes(l.status)&&(isSec||l.profId===me.id)){info+=plBox(l,'O que foi dado na aula');acts=`<button class="btn" data-act="savePlano" data-id="${l.id}">Salvar descrição</button>`+acts}
+  else if(l.plano)info+=`<div class="banner" style="white-space:pre-wrap"><b>O que foi dado:</b> ${esc(l.plano)}</div>`;
   openModal('Aula',info,acts)}
 
 /* ---------- ações ---------- */
@@ -759,6 +770,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const t=e.target.closest('[data-inp]');if(!t)return;try{inp(t.dataset.inp,t)}catch(err){console.error(err)}});
 function inp(k,t){
   if(k==='aulaBusca')fillAlunoSel();
+  else if(k==='mensBusca'){ui.mens=ui.mens||{};ui.mens.q=t.value;const q=nrm(t.value),d=q.replace(/\D/g,'');
+    document.querySelectorAll('[data-t]').forEach(r=>{r.hidden=!!q&&!(r.dataset.n.includes(q)||(d.length>=3&&r.dataset.t.includes(d)))})}
   else if(k==='alBusca'){const q=nrm(t.value);
     document.querySelectorAll('[data-n]').forEach(r=>{r.hidden=!!q&&!r.dataset.n.includes(q)});
     const res=$('#alRes');if(!res)return;if(!q){res.innerHTML='';return}
@@ -774,6 +787,7 @@ function chg(k,t){
   else if(k==='alProf'){ui.aluno.prof=t.value;render()}
   else if(k==='resYm'){ui.res=ui.res||{};ui.res.ym=t.value||mkey(today());render()}
   else if(k==='resProf'){ui.res=ui.res||{};ui.res.prof=t.value;render()}
+  else if(k==='mensF'){ui.mens=ui.mens||{};ui.mens.f=t.value||'todos';render()}
   else if(k==='mensYm'){ui.mens=ui.mens||{};ui.mens.ym=t.value||mkey(today());render()}
   else if(k==='finYm'){ui.fin=ui.fin||{};ui.fin.ym=t.value||mkey(today());render()}
   else if(k==='payYm'){ui.pay.ym=t.value||defYm();render()}
@@ -846,20 +860,21 @@ function act(a,t,ev){
   case'resOpen':{ui.res=ui.res||{};ui.res.open=ui.res.open===t.dataset.k?'':t.dataset.k;render();break}
   case'remForm':remForm(lget(id));break;
   case'doRem':doRem(lget(id));break;
-  case'confirmAula':{const l=lget(id);l.status='confirmada';save();closeModal();render();toast('Aula confirmada');confetti(ev.clientX,ev.clientY);break}
+  case'savePlano':{const l=lget(id);if(!l)break;setPlano(l);save();closeModal();render();toast('Descrição salva.');break}
+  case'confirmAula':{const l=lget(id);l.status='confirmada';setPlano(l);save();closeModal();render();toast('Aula confirmada');confetti(ev.clientX,ev.clientY);break}
   case'markDay':markForm(me.role==='sec'?ui.ag.prof:me.id,t.dataset.d||today());break;
   case'mkAll':document.querySelectorAll('#mkList input[value=dada]:not(:disabled)').forEach(i=>{i.checked=true});break;
   case'mkNone':document.querySelectorAll('#mkList input[value=nao]').forEach(i=>{i.checked=true});break;
   case'saveMark':saveMark(t.dataset.p,t.dataset.d,ev);break;
   case'confirmAll':{let n=0;db.aulas.forEach(l=>{if(l.status==='pontuada'){l.status='confirmada';n++}else if(l.status==='falta_pontuada'){l.status='falta_confirmada';n++}});save();render();toast(n+' aula'+(n===1?' confirmada':'s confirmadas'));confetti(ev.clientX,ev.clientY);break}
-  case'secDada':{const l=lget(id);l.status=l.kind==='exp'?'exp_foi':'confirmada';save();closeModal();render();toast('Aula marcada como dada');confetti(ev.clientX,ev.clientY);break}
+  case'secDada':{const l=lget(id);setPlano(l);l.status=l.kind==='exp'?'exp_foi':'confirmada';save();closeModal();render();toast('Aula marcada como dada');confetti(ev.clientX,ev.clientY);break}
   case'secFalta':{const l=lget(id);l.status=l.kind==='exp'?'exp_nao':'falta_confirmada';save();closeModal();render();toast('Falta marcada');break}
   case'confirmFalta':{const l=lget(id);l.status='falta_confirmada';save();closeModal();render();toast('Falta confirmada');break}
   /* professor */
-  case'aulaDada':{const l=lget(id);l.status='pontuada';addAlert('sec',(uget(l.profId)||{}).name+' pontuou aula: '+titleOf(l)+' · '+fmtD(l.date)+' '+l.time+'.','info');save();closeModal();render();toast('Aula dada. Aguardando a secretaria.');confetti(ev.clientX,ev.clientY);break}
+  case'aulaDada':{const l=lget(id);setPlano(l);l.status='pontuada';addAlert('sec',(uget(l.profId)||{}).name+' pontuou aula: '+titleOf(l)+' · '+fmtD(l.date)+' '+l.time+'.','info');save();closeModal();render();toast('Aula dada. Aguardando a secretaria.');confetti(ev.clientX,ev.clientY);break}
   case'faltaSem':{const l=lget(id);if(travaProf(l)){toast('O horário já passou. Peça para a secretaria marcar a falta.');break}l.status='falta_pontuada';addAlert('sec',(uget(l.profId)||{}).name+' marcou aluno faltou: '+titleOf(l)+' · '+fmtD(l.date)+' '+l.time+'.','warn');save();closeModal();render();toast('Falta marcada.');break}
-  case'grupoOk':{const l=lget(id);l.status='confirmada';save();closeModal();render();toast('Aula do grupo confirmada');confetti(ev.clientX,ev.clientY);break}
-  case'expFoi':case'expNao':{const l=lget(id);if(a==='expNao'&&travaProf(l)){toast('O horário já passou. Peça para a secretaria marcar.');break}l.status=a==='expFoi'?'exp_foi':'exp_nao';addAlert('sec',(uget(l.profId)||{}).name+': aluno '+(a==='expFoi'?'foi':'não foi')+' na aula experimental de '+fmtD(l.date)+' '+l.time+'.','info');save();closeModal();render();toast('Registrado');break}
+  case'grupoOk':{const l=lget(id);setPlano(l);l.status='confirmada';save();closeModal();render();toast('Aula do grupo confirmada');confetti(ev.clientX,ev.clientY);break}
+  case'expFoi':case'expNao':{const l=lget(id);if(a==='expFoi')setPlano(l);if(a==='expNao'&&travaProf(l)){toast('O horário já passou. Peça para a secretaria marcar.');break}l.status=a==='expFoi'?'exp_foi':'exp_nao';addAlert('sec',(uget(l.profId)||{}).name+': aluno '+(a==='expFoi'?'foi':'não foi')+' na aula experimental de '+fmtD(l.date)+' '+l.time+'.','info');save();closeModal();render();toast('Registrado');break}
   case'closeSlotForm':{const l=lget(id);openModal('Aula não dada',`<div><b>${fmtD(l.date)} · ${l.time}</b><br><small>${esc(titleOf(l))}</small></div>${areaF('Motivo','csMot','')}`,`<button class="btn ghost" data-act="closeModal">Voltar</button><button class="btn danger" data-act="doCloseSlot" data-id="${id}">Informar</button>`);break}
   case'doCloseSlot':{const m=val('csMot').trim();if(!m){toast('Escreva o motivo.');break}const l=lget(id);if(travaProf(l)){toast('O horário já passou. Peça para a secretaria marcar.');break}l.status='remarcar';l.motivo=m;if(l.date<=today())l.desc=true;addAlert('sec',(uget(l.profId)||{}).name+' informou aula não dada: '+titleOf(l)+' · '+fmtD(l.date)+' '+l.time+'. Motivo: '+m,'warn');save();closeModal();render();toast('Informado. A secretaria foi avisada.');break}
   case'secCloseDayForm':{const d=t.dataset.d||today();const ps=profs();if(!ps.length){toast('Cadastre um professor primeiro.');break}
@@ -949,6 +964,7 @@ function markForm(pid,date){
      ${hasF?`<label class="pill"><input type="radio" name="mk_${l.id}" value="falta">${lab[1]}</label>`:''}
      ${tp?'':`<label class="pill"><input type="radio" name="mk_${l.id}" value="nd">Aula não dada</label>`}
      <label class="pill"><input type="radio" name="mk_${l.id}" value="nao">Deixar sem marcar</label></div>
+     <label class="fld"><span>O que foi dado (opcional, só se a aula foi dada)</span><input type="text" id="plm_${l.id}" maxlength="300" placeholder="Ex.: Revisão da escala de Dó maior"></label>
      ${tp?`<small>${MSG_TRAVA}</small>`:`<label class="fld"><span>Motivo (só se a aula não foi dada)</span><input type="text" id="mkm_${l.id}" placeholder="Ex.: aluno avisou, professor doente"></label>`}</div>`}).join('');
   openModal('Marcar aulas · '+fmtDL(date),`<div class="row"><button class="btn sm ok" data-act="mkAll">Marcar todas como dadas</button><button class="btn sm ghost" data-act="mkNone">Limpar</button></div><div id="mkList" class="day">${rows}</div><small>${isSec?'As aulas dadas já ficam confirmadas.':'As aulas dadas vão para a confirmação da secretaria.'} As não dadas vão para a secretaria remarcar ou cancelar.</small>`,
    `<button class="btn ghost" data-act="closeModal">Voltar</button><button class="btn" data-act="saveMark" data-p="${pid}" data-d="${date}">Salvar marcações</button>`)}
@@ -963,6 +979,7 @@ function saveMark(pid,date,ev){
     else if(l.kind==='grupo')l.status='confirmada';
     else if(v==='dada')l.status=isSec?'confirmada':'pontuada';
     else l.status=isSec?'falta_confirmada':'falta_pontuada';
+    if(v==='dada'){const pv=val('plm_'+l.id).trim().slice(0,300);if(pv)l.plano=pv}
     if(v==='dada')d++;else f++});
   const tot=d+f+nd;
   if(!tot){toast('Nenhuma aula marcada.');return}
@@ -1078,8 +1095,8 @@ function expFolha(f){
 function expCtrl(f){
   try{
     const ym=ui.pay.ym||defYm();const L=db.aulas.filter(l=>mkey(l.date)===ym).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-    const head=['Data','Dia','Hora','Professor','Aluno/Grupo','Situação','Motivo'];
-    const rows=L.map(l=>[fmtD(l.date),WD[pd(l.date).getDay()],l.time,(uget(l.profId)||{}).name||'',titleOf(l),statusTxt(l),l.motivo||'']);
+    const head=['Data','Dia','Hora','Professor','Aluno/Grupo','Situação','Motivo','O que foi dado'];
+    const rows=L.map(l=>[fmtD(l.date),WD[pd(l.date).getDay()],l.time,(uget(l.profId)||{}).name||'',titleOf(l),statusTxt(l),l.motivo||'',l.plano||'']);
     if(f==='xlsx')saveFile('controle-aulas-'+ym+'.xlsx',xlsxBlob([{name:'Controle',rows:[head,...rows]}]));
     else{const d=pdfNew((db.school.name||'Compasso')+' · Controle de aulas','Referência: '+ymLabel(ym));d.autoTable({startY:84,head:[head],body:rows,styles:{fontSize:8,cellPadding:3},headStyles:{fillColor:[10,10,10]}});saveFile('controle-aulas-'+ym+'.pdf',d.output('blob'))}
   }catch(e){console.error(e);toast('Não consegui gerar o arquivo. Veja se a internet está ligada.')}}
@@ -1136,11 +1153,12 @@ function rules(op,seg,res,nw,uid){
         if(col==='alunos'||col==='grupos'){ok=rd?(gestor(e)||(profDe(e)&&R().profId===uid)):gestor(e)}
         else if(col==='aulas'){
           if(rd)ok=gestor(e)||(profDe(e)&&R().profId===uid);
-          else if(op==='update')ok=gestor(e)||(profDe(e)&&R().profId===uid&&soCampos(['status','motivo','porId','porNome','porEm'])&&nw.porId===uid);
+          else if(op==='update')ok=gestor(e)||(profDe(e)&&R().profId===uid&&soCampos(['status','motivo','desc','plano','porId','porNome','porEm'])&&nw.porId===uid);
           else ok=gestor(e)}
-        else if(col==='log'){if(rd)ok=gestor(e);else if(op==='create')ok=membro(e)&&nw.porId===uid;else ok=false}
+        else if(col==='log'){if(rd)ok=gestor(e);else if(op==='create')ok=membro(e)&&nw.porId===uid;else if(op==='delete')ok=perfil().role==='dono';else ok=false}
         else if(col==='datas'||col==='avisos'){ok=rd?membro(e):gestor(e)}
-        else if(col==='extras'||col==='valores'){ok=gestor(e)}
+        else if(col==='extras'||col==='valores'||col==='despesas'){ok=gestor(e)}
+        else if(col==='vales'){if(rd)ok=gestor(e)||(profDe(e)&&R().profId===uid);else if(op==='create')ok=gestor(e)||(profDe(e)&&nw.profId===uid&&nw.status==='pedido');else ok=gestor(e)}
         else if(col==='alertas'){
           if(rd)ok=gestor(e)||(profDe(e)&&R().to===uid);
           else if(op==='create')ok=membro(e)&&(nw.to==='sec'||gestor(e));
@@ -1265,7 +1283,7 @@ function pwaAct(a,t){
   case'pwaInstall':if(__bip){__bip.prompt();__bip.userChoice.finally(()=>{__bip=null;render()})}else toast('Use o passo a passo abaixo, para o seu aparelho.');return true;
   case'notifOn':if(!('Notification' in window)){toast('Este navegador não mostra avisos. No iPhone, instale o app na Tela de Início primeiro.');return true}
     Notification.requestPermission().then(p=>{toast(p==='granted'?'Avisos ativados neste aparelho.':'Os avisos não foram permitidos.');render();if(p==='granted')notify('Compasso','Pronto! Os avisos vão aparecer aqui.','teste',true)});return true;
-  case'openDemo':window.open(location.pathname+'?demo=1','_blank');return true;
+  case'openDemo':{const w=window.open(location.pathname+'?demo=1','_blank');if(!w)location.href=location.pathname+'?demo=1';return true}
   case'demoReset':try{localStorage.removeItem('compasso.demo')}catch(e){}location.reload();return true}
   return false}
 const FIREBASE_CONFIG={apiKey:"AIzaSyBZ2WBNiMyGP5_ISSy5QlktEzZwxSqIVMc",authDomain:"compasso-f563b.firebaseapp.com",projectId:"compasso-f563b",storageBucket:"compasso-f563b.firebasestorage.app",messagingSenderId:"1010885523704",appId:"1:1010885523704:web:688514c6407c2507ef630d"};
@@ -1589,7 +1607,7 @@ function masterHtml(){
   const late=CL.escolas.filter(e=>['atraso','bloq'].includes(cobStatus(e).s)).length;setBadge(late);if(CL.lastLate!=null&&late>CL.lastLate)notify('Compasso','Há '+late+' escola'+(late>1?'s':'')+' com pagamento atrasado.','late');CL.lastLate=late;
   return`<div class="shell${ui.drawer?' drawer-open':''}"><aside class="side" aria-label="Menu"><div class="brand"><img class="lg-ic" src="${LG_ICON}" alt=""><span>Compasso</span></div>
    ${nav.map(n=>`<button class="nav" data-act="mnav" data-v="${n[0]}" ${n[0]===v?'aria-current="page"':''}>${ico(n[2])}<span>${n[1]}</span>${n[0]==='pagto'&&late?`<span class="n">${late}</span>`:''}</button>`).join('')}
-   ${DEMO?'':`<button class="nav" data-act="openDemo">${ico('flag')}<span>Simulação</span></button>`}<div class="grow"></div><div class="who">${avatar(me)}<div><b>${esc(me.name)}</b><small>Dona</small></div></div><button class="nav" data-act="logout">${ico('out')}<span>Sair</span></button></aside><div class="scrim" data-act="drawer"></div>
+   ${DEMO?'':`<a class="nav" href="?demo=1" target="_blank" rel="noopener" style="text-decoration:none">${ico('flag')}<span>Simulação</span></a>`}<div class="grow"></div><div class="who">${avatar(me)}<div><b>${esc(me.name)}</b><small>Dona</small></div></div><button class="nav" data-act="logout">${ico('out')}<span>Sair</span></button></aside><div class="scrim" data-act="drawer"></div>
    <div class="main"><div class="bgl" style="background-image:url('${LG_MARK}')"></div><header class="top"><button class="ib menu-btn" data-act="drawer" aria-label="Abrir menu">${ico('menu')}</button><h1>${T[v]}</h1><span class="dt">${fmtDL(today())}</span><img class="top-logo" src="${LG_ICON}" alt="Compasso"></header>
    <main class="view" id="view">${body}</main></div></div>`}
 
@@ -1666,6 +1684,7 @@ function curtain(){
   if(DEMO){const p=document.createElement('div');p.className='demo-pill';p.innerHTML='<span>Modo simulação · dados fictícios, nada vai para a nuvem</span><button data-act="demoReset">Reiniciar</button>';document.body.appendChild(p)}
   if(CLOUD){
     try{await cloudBoot()}catch(e){console.error(e);CL.err='Não consegui conectar ao servidor. Confira a internet e recarregue a página.';CL.state='boot';render()}
+    if(DEMO)setTimeout(()=>{if(CL.state==='boot'||CL.state==='load'){let f=null;try{f=sessionStorage.getItem('cdf')}catch(e){}if(!f){try{sessionStorage.setItem('cdf','1');localStorage.removeItem('compasso.demo')}catch(e){}location.reload()}}},7000);
     window.__compasso={get db(){return db},get me(){return me},ui,act,render,mkSeries,CL,flush};
     return}
   load();save();
